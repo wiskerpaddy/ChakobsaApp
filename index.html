@@ -110,14 +110,14 @@
         <div id="dstPhonetic" class="out-sub"></div>
         <div id="dstDetail" class="out-sub"></div>
         <div class="pane-foot">
-          <button id="btnSpeakRef" type="button">訳文（EN/JA）を音声再生</button>
+          <button id="btnSpeakRef" type="button">出力（本文）を音声再生</button>
           <button id="btnCopy" type="button">コピー</button>
         </div>
       </section>
     </div>
 
     <p class="note">
-      ※完全な機械翻訳ではなく、<em>Common Chakobsa Expressions</em> 収録の20表現を部分一致・フレーズ単位で照合するツールです。チャコブサ語のMP3音声は未同梱のため、音声再生は参照用の英語／日本語読み上げ（Web Speech API）を行います。
+      ※完全な機械翻訳ではなく、<em>Common Chakobsa Expressions</em> 収録の20表現を部分一致・フレーズ単位で照合するツールです。チャコブサ語のMP3音声は未同梱のため、音声再生はブラウザの読み上げ機能（Web Speech API）による近似発音となります。
     </p>
   </div>
 
@@ -127,7 +127,7 @@
       { id: "CCE_2",  en: "Goodbye",           ja: "さようなら",              ch: "Saya lehiiz",   ph: "SA-ya le-HIIZ" },
       { id: "CCE_3",  en: "Bye",               ja: "じゃあね",                ch: "Chivrassha",    ph: "chiv-RASH-sha" },
       { id: "CCE_4",  en: "Good morning",      ja: "おはよう",                ch: "Shaidih chana", ph: "SHAI-dih CHA-na" },
-      { id: "CCE_5",  en: "Good day",          ja: "こんにちは（日中）",        ch: "Fizib gaha",    ph: "FI-zib GA-ha" },
+      { id: "CCE_5",  en: "Good day",          ja: "こんにちは（日中）",      ch: "Fizib gaha",    ph: "FI-zib GA-ha" },
       { id: "CCE_6",  en: "Good night",        ja: "おやすみ",                ch: "Qumih ifradh",  ph: "QU-mih IF-radh" },
       { id: "CCE_7",  en: "Please",            ja: "お願いします",            ch: "Ru cheshah",    ph: "ru CHE-shah" },
       { id: "CCE_8",  en: "Thank you (SG)",    ja: "ありがとう（単数）",      ch: "Fadilii rush",  ph: "FA-di-lii RUSH" },
@@ -141,7 +141,7 @@
       { id: "CCE_16", en: "Good / It's okay",  ja: "いいよ／大丈夫",          ch: "Cheshii",       ph: "che-SHII" },
       { id: "CCE_17", en: "Bad / Poorly",      ja: "悪い／いまいち",          ch: "Qobiin",        ph: "qo-BIIN" },
       { id: "CCE_18", en: "Once more",         ja: "もう一度",                ch: "Yoshla",        ph: "YOSH-la" },
-      { id: "CCE_19", en: "Excuse me / Sorry", ja: "すみません／ごめん",        ch: "Sah ukrabii",   ph: "sa-HUK-ra-bii" },
+      { id: "CCE_19", en: "Excuse me / Sorry", ja: "すみません／ごめん",      ch: "Sah ukrabii",   ph: "sa-HUK-ra-bii" },
       { id: "CCE_20", en: "Let's go",          ja: "行こう",                  ch: "Ogra",          ph: "OG-ra" }
     ];
 
@@ -158,6 +158,14 @@
       const d = dirEl.value;
       srcLabel.textContent = d === "en2ch" ? "入力（英語）" : d === "ja2ch" ? "入力（日本語）" : "入力（チャコブサ語）";
       dstLabel.textContent = d === "ch2ja" ? "出力（日本語／英語）" : "出力（チャコブサ語）";
+    }
+
+    function updateSamples() {
+      const d = dirEl.value;
+      document.getElementById("samples").innerHTML = DATA.slice(0, 8).map(item => {
+        const label = d === "en2ch" ? item.en : d === "ja2ch" ? item.ja : item.ch;
+        return `<button type="button" class="chip" data-val="${label}">${label}</button>`;
+      }).join("");
     }
 
     function translate() {
@@ -207,22 +215,28 @@
       window.speechSynthesis.speak(u);
     }
 
-    document.getElementById("samples").innerHTML = DATA.slice(0, 8).map(item =>
-      `<button type="button" class="chip" data-en="${item.en}">${item.en}</button>`
-    ).join("");
-
     document.getElementById("samples").addEventListener("click", e => {
       const btn = e.target.closest(".chip");
       if (!btn) return;
-      dirEl.value = "en2ch";
-      srcEl.value = btn.dataset.en;
+      srcEl.value = btn.dataset.val;
+      translate();
+    });
+
+    dirEl.addEventListener("change", () => {
+      updateLabels();
+      updateSamples();
       translate();
     });
 
     document.getElementById("btnTranslate").addEventListener("click", translate);
-    document.getElementById("btnClear").addEventListener("click", () => { srcEl.value = ""; translate(); });
+    document.getElementById("btnClear").addEventListener("click", () => {
+      srcEl.value = "";
+      translate();
+    });
     document.getElementById("btnSwap").addEventListener("click", () => {
       dirEl.value = dirEl.value === "ch2ja" ? "en2ch" : "ch2ja";
+      updateLabels();
+      updateSamples();
       translate();
     });
     document.getElementById("btnSpeakSrc").addEventListener("click", () => {
@@ -230,14 +244,16 @@
       speak(srcEl.value, lang);
     });
     document.getElementById("btnSpeakRef").addEventListener("click", () => {
-      const lang = dirEl.value === "ch2ja" ? "ja-JP" : "en-US";
-      speak(dstDetail.textContent || dstMain.textContent, lang);
+      const d = dirEl.value;
+      const lang = d === "ch2ja" ? "ja-JP" : "en-US";
+      speak(dstMain.textContent, lang);
     });
     document.getElementById("btnCopy").addEventListener("click", () => {
       navigator.clipboard?.writeText(`${dstMain.textContent} ${dstPh.textContent}`.trim());
     });
 
     updateLabels();
+    updateSamples();
   </script>
 </body>
 </html>
