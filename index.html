@@ -3,18 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Common Chakobsa Expressions 学習アプリ</title>
+  <title>Chakobsa Translator（翻訳アプリ風）</title>
   <style>
     :root {
-      --bg: #14110e;
-      --card: #1f1a15;
-      --card-2: #28211b;
-      --accent: #d99b52;
-      --text: #f4ece1;
-      --muted: #b3a492;
+      --bg: #120f0d;
+      --panel: #1d1814;
+      --panel-2: #26201b;
+      --accent: #dfa256;
+      --text: #f5ede2;
+      --muted: #b3a493;
       --border: #3d3228;
-      --ok: #4fa374;
-      --ng: #cf5c5c;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,254 +21,223 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
     }
-    .wrap { max-width: 880px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 1.6rem; color: var(--accent); }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    button {
-      background: var(--card-2);
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 1.5rem; color: var(--accent); }
+    .badge { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    select, button {
+      background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 0.95rem;
+      padding: 9px 12px;
+      font-size: 0.92rem;
       cursor: pointer;
     }
-    button.active {
-      background: var(--accent);
-      color: #16120e;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    input, select {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-    }
-    input { flex: 1; min-width: 220px; }
-    .grid {
+    button.primary { background: var(--accent); color: #16120e; border-color: var(--accent); font-weight: 700; }
+    .translator {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-    }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .code { font-size: 0.78rem; color: var(--muted); }
-    .cat {
-      font-size: 0.75rem;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      border-radius: 999px;
-      padding: 1px 8px;
-    }
-    .phrase { font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-top: 6px; }
-    .phonetic { font-size: 0.88rem; color: var(--muted); }
-    .ja { margin-top: 8px; font-weight: 600; }
-    .en { font-size: 0.88rem; color: var(--muted); }
-    .quiz-box {
-      background: var(--card);
+    @media (max-width: 720px) { .translator { grid-template-columns: 1fr; } }
+    .pane {
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 240px;
     }
-    .choices { display: grid; gap: 10px; margin-top: 14px; }
-    .choice { text-align: left; width: 100%; }
-    .choice.ok { border-color: var(--ok); background: rgba(79, 163, 116, 0.2); }
-    .choice.ng { border-color: var(--ng); background: rgba(207, 92, 92, 0.2); }
-    .feedback { margin-top: 12px; min-height: 1.6em; color: var(--accent); }
-    footer {
-      margin-top: 32px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-size: 0.82rem;
-      color: var(--muted);
+    .pane-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.85rem; color: var(--muted); }
+    textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 130px;
+      resize: vertical;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      outline: none;
     }
-    .hidden { display: none; }
+    .out-main { font-size: 1.35rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .out-sub { font-size: 0.92rem; color: var(--muted); margin-bottom: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .chip { font-size: 0.82rem; padding: 6px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); }
+    .pane-foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .note { margin-top: 16px; font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Common Chakobsa Expressions 学習アプリ</h1>
-    <div class="sub">David J. Peterson &amp; Jessie Sams 公開資料（20表現）ベースの非公式参照・クイズツール</div>
+    <header>
+      <h1>Chakobsa Translator</h1>
+      <span class="badge">非公式・フレーズ照合＋音声補助（20表現）</span>
+    </header>
 
-    <div class="tabs">
-      <button id="tabList" class="active" type="button">フレーズ一覧</button>
-      <button id="tabQuiz" type="button">4択クイズ</button>
-      <button id="btnDownloadJson" type="button">JSONをダウンロード</button>
+    <div class="toolbar">
+      <select id="direction">
+        <option value="en2ch">英語 → チャコブサ語</option>
+        <option value="ja2ch">日本語 → チャコブサ語</option>
+        <option value="ch2ja">チャコブサ語 → 日本語／英語</option>
+      </select>
+      <button id="btnSwap" type="button">入替</button>
+      <button id="btnTranslate" class="primary" type="button">変換・照合</button>
+      <button id="btnClear" type="button">クリア</button>
     </div>
 
-    <section id="viewList">
-      <div class="controls">
-        <input id="q" type="text" placeholder="検索（例: Hello, fadla, ありがとう, CCE_8）" />
-        <select id="catFilter">
-          <option value="">すべてのカテゴリ</option>
-          <option value="挨拶・別れ">挨拶・別れ</option>
-          <option value="お礼・返答">お礼・返答</option>
-          <option value="状態・質問">状態・質問</option>
-          <option value="行動・その他">行動・その他</option>
-        </select>
-      </div>
-      <div id="listGrid" class="grid"></div>
-    </section>
-
-    <section id="viewQuiz" class="hidden">
-      <div class="quiz-box">
-        <div class="controls" style="margin-bottom: 10px;">
-          <select id="quizMode">
-            <option value="en2ch">英語 → チャコブサ語</option>
-            <option value="ch2ja">チャコブサ語 → 日本語訳</option>
-          </select>
-          <button id="btnNextQ" type="button">次の問題</button>
+    <div class="translator">
+      <section class="pane">
+        <div class="pane-head">
+          <span id="srcLabel">入力（英語）</span>
+          <button id="btnSpeakSrc" type="button">入力を読み上げ</button>
         </div>
-        <div id="quizStatus" class="code"></div>
-        <h2 id="quizPrompt" style="margin: 8px 0 4px;"></h2>
-        <div id="quizSub" class="phonetic"></div>
-        <div id="quizChoices" class="choices"></div>
-        <div id="quizFeedback" class="feedback"></div>
-      </div>
-    </section>
+        <textarea id="srcText" placeholder="例: Hello, how are you? / Thank you / Let's go"></textarea>
+        <div class="chips" id="samples"></div>
+      </section>
 
-    <footer>
-      ※非公式の学習用ツールです。PDF内の表記ゆれ・文字化け箇所は除外しており、MP3参照（CCE_1〜CCE_20）の音声は同梱していません。原作・映像作品および各言語資料の権利はそれぞれの権利者に帰属します。
-    </footer>
+      <section class="pane">
+        <div class="pane-head">
+          <span id="dstLabel">出力（チャコブサ語）</span>
+          <span id="matchCode" class="badge">-</span>
+        </div>
+        <div id="dstMain" class="out-main">ここに結果が表示されます</div>
+        <div id="dstPhonetic" class="out-sub"></div>
+        <div id="dstDetail" class="out-sub"></div>
+        <div class="pane-foot">
+          <button id="btnSpeakRef" type="button">訳文（EN/JA）を音声再生</button>
+          <button id="btnCopy" type="button">コピー</button>
+        </div>
+      </section>
+    </div>
+
+    <p class="note">
+      ※完全な機械翻訳ではなく、<em>Common Chakobsa Expressions</em> 収録の20表現を部分一致・フレーズ単位で照合するツールです。チャコブサ語のMP3音声は未同梱のため、音声再生は参照用の英語／日本語読み上げ（Web Speech API）を行います。
+    </p>
   </div>
 
   <script>
-    const EXPRESSIONS = [
-      { id: "CCE_1",  category: "挨拶・別れ",   en: "Hello / Hi",         chakobsa: "Sa fadla",     phonetic: "sa FAD-la",      ja: "こんにちは／やあ" },
-      { id: "CCE_2",  category: "挨拶・別れ",   en: "Goodbye",            chakobsa: "Saya lehiiz",  phonetic: "SA-ya le-HIIZ",  ja: "さようなら" },
-      { id: "CCE_3",  category: "挨拶・別れ",   en: "Bye",                chakobsa: "Chivrassha",   phonetic: "chiv-RASH-sha",  ja: "じゃあね" },
-      { id: "CCE_4",  category: "挨拶・別れ",   en: "Good morning",       chakobsa: "Shaidih chana",phonetic: "SHAI-dih CHA-na", ja: "おはよう" },
-      { id: "CCE_5",  category: "挨拶・別れ",   en: "Good day",           chakobsa: "Fizib gaha",   phonetic: "FI-zib GA-ha",   ja: "こんにちは（日中）" },
-      { id: "CCE_6",  category: "挨拶・別れ",   en: "Good night",         chakobsa: "Qumih ifradh", phonetic: "QU-mih IF-radh", ja: "おやすみ" },
-      { id: "CCE_7",  category: "お礼・返答",   en: "Please",             chakobsa: "Ru cheshah",   phonetic: "ru CHE-shah",    ja: "お願いします" },
-      { id: "CCE_8",  category: "お礼・返答",   en: "Thank you (TO SG)",  chakobsa: "Fadilii rush", phonetic: "FA-di-lii RUSH", ja: "ありがとう（単数形へ）" },
-      { id: "CCE_9",  category: "お礼・返答",   en: "Thank you (TO PL)",  chakobsa: "Fadilii ruk",  phonetic: "FA-di-lii RUK",  ja: "ありがとう（複数形へ）" },
-      { id: "CCE_10", category: "お礼・返答",   en: "You're welcome",     chakobsa: "Hu nifrii",    phonetic: "hu NUF-rii",     ja: "どういたしまして" },
-      { id: "CCE_11", category: "お礼・返答",   en: "Yes",                chakobsa: "Charra",       phonetic: "CHAR-ra",        ja: "はい" },
-      { id: "CCE_12", category: "お礼・返答",   en: "No",                 chakobsa: "Ats",          phonetic: "ATS",            ja: "いいえ" },
-      { id: "CCE_13", category: "状態・質問",   en: "I don't know",       chakobsa: "So ledii",     phonetic: "SO LE-dii",      ja: "わかりません" },
-      { id: "CCE_14", category: "状態・質問",   en: "Maybe / Perhaps",    chakobsa: "Shi",          phonetic: "SHI",            ja: "たぶん／もしかしたら" },
-      { id: "CCE_15", category: "状態・質問",   en: "How are you?",       chakobsa: "Tuli che?",    phonetic: "TU-li CHE?",     ja: "元気ですか？" },
-      { id: "CCE_16", category: "状態・質問",   en: "Good / It's okay",   chakobsa: "Cheshii",      phonetic: "che-SHII",       ja: "いいよ／大丈夫" },
-      { id: "CCE_17", category: "状態・質問",   en: "Bad / Poorly",       chakobsa: "Qobiin",       phonetic: "qo-BIIN",        ja: "悪い／いまいち" },
-      { id: "CCE_18", category: "行動・その他", en: "Once more",          chakobsa: "Yoshla",       phonetic: "YOSH-la",        ja: "もう一度" },
-      { id: "CCE_19", category: "行動・その他", en: "Excuse me / Sorry",  chakobsa: "Sah ukrabii",  phonetic: "sa-HUK-ra-bii",  ja: "すみません／ごめん" },
-      { id: "CCE_20", category: "行動・その他", en: "Let's go",           chakobsa: "Ogra",         phonetic: "OG-ra",          ja: "行こう" }
+    const DATA = [
+      { id: "CCE_1",  en: "Hello / Hi",        ja: "こんにちは／やあ",        ch: "Sa fadla",      ph: "sa FAD-la" },
+      { id: "CCE_2",  en: "Goodbye",           ja: "さようなら",              ch: "Saya lehiiz",   ph: "SA-ya le-HIIZ" },
+      { id: "CCE_3",  en: "Bye",               ja: "じゃあね",                ch: "Chivrassha",    ph: "chiv-RASH-sha" },
+      { id: "CCE_4",  en: "Good morning",      ja: "おはよう",                ch: "Shaidih chana", ph: "SHAI-dih CHA-na" },
+      { id: "CCE_5",  en: "Good day",          ja: "こんにちは（日中）",        ch: "Fizib gaha",    ph: "FI-zib GA-ha" },
+      { id: "CCE_6",  en: "Good night",        ja: "おやすみ",                ch: "Qumih ifradh",  ph: "QU-mih IF-radh" },
+      { id: "CCE_7",  en: "Please",            ja: "お願いします",            ch: "Ru cheshah",    ph: "ru CHE-shah" },
+      { id: "CCE_8",  en: "Thank you (SG)",    ja: "ありがとう（単数）",      ch: "Fadilii rush",  ph: "FA-di-lii RUSH" },
+      { id: "CCE_9",  en: "Thank you (PL)",    ja: "ありがとう（複数）",      ch: "Fadilii ruk",   ph: "FA-di-lii RUK" },
+      { id: "CCE_10", en: "You're welcome",    ja: "どういたしまして",        ch: "Hu nifrii",     ph: "hu NUF-rii" },
+      { id: "CCE_11", en: "Yes",               ja: "はい",                    ch: "Charra",        ph: "CHAR-ra" },
+      { id: "CCE_12", en: "No",                ja: "いいえ",                  ch: "Ats",           ph: "ATS" },
+      { id: "CCE_13", en: "I don't know",      ja: "わかりません",            ch: "So ledii",      ph: "SO LE-dii" },
+      { id: "CCE_14", en: "Maybe / Perhaps",   ja: "たぶん／もしかしたら",    ch: "Shi",           ph: "SHI" },
+      { id: "CCE_15", en: "How are you?",      ja: "元気ですか？",            ch: "Tuli che?",     ph: "TU-li CHE?" },
+      { id: "CCE_16", en: "Good / It's okay",  ja: "いいよ／大丈夫",          ch: "Cheshii",       ph: "che-SHII" },
+      { id: "CCE_17", en: "Bad / Poorly",      ja: "悪い／いまいち",          ch: "Qobiin",        ph: "qo-BIIN" },
+      { id: "CCE_18", en: "Once more",         ja: "もう一度",                ch: "Yoshla",        ph: "YOSH-la" },
+      { id: "CCE_19", en: "Excuse me / Sorry", ja: "すみません／ごめん",        ch: "Sah ukrabii",   ph: "sa-HUK-ra-bii" },
+      { id: "CCE_20", en: "Let's go",          ja: "行こう",                  ch: "Ogra",          ph: "OG-ra" }
     ];
 
-    const listGrid = document.getElementById("listGrid");
-    const qInput = document.getElementById("q");
-    const catSelect = document.getElementById("catFilter");
+    const dirEl = document.getElementById("direction");
+    const srcEl = document.getElementById("srcText");
+    const dstMain = document.getElementById("dstMain");
+    const dstPh = document.getElementById("dstPhonetic");
+    const dstDetail = document.getElementById("dstDetail");
+    const matchCode = document.getElementById("matchCode");
+    const srcLabel = document.getElementById("srcLabel");
+    const dstLabel = document.getElementById("dstLabel");
 
-    function renderList() {
-      const q = qInput.value.trim().toLowerCase();
-      const cat = catSelect.value;
-      const items = EXPRESSIONS.filter(x => {
-        const okCat = !cat || x.category === cat;
-        const hay = `${x.id} ${x.en} ${x.chakobsa} ${x.phonetic} ${x.ja}`.toLowerCase();
-        return okCat && (!q || hay.includes(q));
-      });
-      listGrid.innerHTML = items.map(x => `
-        <article class="card">
-          <div class="top">
-            <span class="code">${x.id}</span>
-            <span class="cat">${x.category}</span>
-          </div>
-          <div class="phrase">${x.chakobsa}</div>
-          <div class="phonetic">発音: ${x.phonetic}</div>
-          <div class="ja">${x.ja}</div>
-          <div class="en">${x.en}</div>
-        </article>
-      `).join("") || `<p class="sub">一致する表現はありません。</p>`;
+    function updateLabels() {
+      const d = dirEl.value;
+      srcLabel.textContent = d === "en2ch" ? "入力（英語）" : d === "ja2ch" ? "入力（日本語）" : "入力（チャコブサ語）";
+      dstLabel.textContent = d === "ch2ja" ? "出力（日本語／英語）" : "出力（チャコブサ語）";
     }
 
-    let quizScore = 0;
-    let quizTotal = 0;
-    let currentTarget = null;
-
-    function nextQuestion() {
-      const mode = document.getElementById("quizMode").value;
-      const pool = [...EXPRESSIONS];
-      const target = pool[Math.floor(Math.random() * pool.length)];
-      currentTarget = target;
-
-      const distractors = pool.filter(x => x.id !== target.id)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3);
-      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
-
-      document.getElementById("quizStatus").textContent = `スコア: ${quizScore} / ${quizTotal}（${target.id}）`;
-      document.getElementById("quizPrompt").textContent = mode === "en2ch" ? target.en : target.chakobsa;
-      document.getElementById("quizSub").textContent = mode === "en2ch" ? "該当するチャコブサ語を選択" : `発音: ${target.phonetic}`;
-      document.getElementById("quizFeedback").textContent = "";
-
-      const choicesEl = document.getElementById("quizChoices");
-      choicesEl.innerHTML = "";
-      options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "choice";
-        btn.textContent = mode === "en2ch" ? `${opt.chakobsa}（${opt.phonetic}）` : `${opt.ja} / ${opt.en}`;
-        btn.addEventListener("click", () => {
-          if (choicesEl.dataset.answered === "1") return;
-          choicesEl.dataset.answered = "1";
-          quizTotal += 1;
-          const isOk = opt.id === target.id;
-          if (isOk) quizScore += 1;
-          btn.classList.add(isOk ? "ok" : "ng");
-          document.getElementById("quizFeedback").textContent = isOk
-            ? `正解！ ${target.chakobsa}（${target.ja}）`
-            : `不正解。正解は ${target.chakobsa}（${target.ja}）`;
-          document.getElementById("quizStatus").textContent = `スコア: ${quizScore} / ${quizTotal}（${target.id}）`;
-        });
-        choicesEl.appendChild(btn);
+    function translate() {
+      updateLabels();
+      const raw = srcEl.value.trim();
+      if (!raw) {
+        dstMain.textContent = "ここに結果が表示されます";
+        dstPh.textContent = "";
+        dstDetail.textContent = "";
+        matchCode.textContent = "-";
+        return;
+      }
+      const q = raw.toLowerCase();
+      const d = dirEl.value;
+      const hits = DATA.filter(item => {
+        if (d === "en2ch") return item.en.toLowerCase().includes(q) || q.includes(item.en.split("/")[0].trim().toLowerCase());
+        if (d === "ja2ch") return item.ja.includes(raw) || raw.includes(item.ja.split("／")[0]);
+        return item.ch.toLowerCase().includes(q) || item.ph.toLowerCase().includes(q);
       });
-      choicesEl.dataset.answered = "0";
+
+      if (!hits.length) {
+        dstMain.textContent = "辞書に一致する表現がありません";
+        dstPh.textContent = "下のサンプルチップから試すか、単語を短くしてみてください。";
+        dstDetail.textContent = "";
+        matchCode.textContent = "0件";
+        return;
+      }
+
+      const top = hits[0];
+      matchCode.textContent = `${top.id}（${hits.length}件）`;
+      if (d === "ch2ja") {
+        dstMain.textContent = `${top.ja} / ${top.en}`;
+        dstPh.textContent = `発音ガイド: ${top.ph}`;
+        dstDetail.textContent = hits.slice(1).map(h => `${h.ch}: ${h.ja}`).join(" ｜ ");
+      } else {
+        dstMain.textContent = top.ch;
+        dstPh.textContent = `発音ガイド: ${top.ph}`;
+        dstDetail.textContent = `意味: ${top.ja} (${top.en})`;
+      }
     }
 
-    document.getElementById("tabList").addEventListener("click", () => {
-      document.getElementById("tabList").classList.add("active");
-      document.getElementById("tabQuiz").classList.remove("active");
-      document.getElementById("viewList").classList.remove("hidden");
-      document.getElementById("viewQuiz").classList.add("hidden");
+    function speak(text, lang) {
+      if (!("speechSynthesis" in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      window.speechSynthesis.speak(u);
+    }
+
+    document.getElementById("samples").innerHTML = DATA.slice(0, 8).map(item =>
+      `<button type="button" class="chip" data-en="${item.en}">${item.en}</button>`
+    ).join("");
+
+    document.getElementById("samples").addEventListener("click", e => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      dirEl.value = "en2ch";
+      srcEl.value = btn.dataset.en;
+      translate();
     });
 
-    document.getElementById("tabQuiz").addEventListener("click", () => {
-      document.getElementById("tabQuiz").classList.add("active");
-      document.getElementById("tabList").classList.remove("active");
-      document.getElementById("viewQuiz").classList.remove("hidden");
-      document.getElementById("viewList").classList.add("hidden");
-      nextQuestion();
+    document.getElementById("btnTranslate").addEventListener("click", translate);
+    document.getElementById("btnClear").addEventListener("click", () => { srcEl.value = ""; translate(); });
+    document.getElementById("btnSwap").addEventListener("click", () => {
+      dirEl.value = dirEl.value === "ch2ja" ? "en2ch" : "ch2ja";
+      translate();
+    });
+    document.getElementById("btnSpeakSrc").addEventListener("click", () => {
+      const lang = dirEl.value === "ja2ch" ? "ja-JP" : "en-US";
+      speak(srcEl.value, lang);
+    });
+    document.getElementById("btnSpeakRef").addEventListener("click", () => {
+      const lang = dirEl.value === "ch2ja" ? "ja-JP" : "en-US";
+      speak(dstDetail.textContent || dstMain.textContent, lang);
+    });
+    document.getElementById("btnCopy").addEventListener("click", () => {
+      navigator.clipboard?.writeText(`${dstMain.textContent} ${dstPh.textContent}`.trim());
     });
 
-    document.getElementById("btnNextQ").addEventListener("click", nextQuestion);
-    document.getElementById("quizMode").addEventListener("change", nextQuestion);
-    document.getElementById("btnDownloadJson").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(EXPRESSIONS, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "chakobsa_expressions.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    qInput.addEventListener("input", renderList);
-    catSelect.addEventListener("change", renderList);
-
-    renderList();
+    updateLabels();
   </script>
 </body>
 </html>
