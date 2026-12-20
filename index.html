@@ -236,7 +236,7 @@
     </div>
 
     <p class="note">
-      ※非公式の学習・参照ツールです。<em>Common Chakobsa Expressions</em> 収録の20表現を部分一致・フレーズ単位で照合します。チャコブサ語のMP3音声は未同梱のため、音声再生はブラウザの読み上げ機能（Web Speech API）による近似発音となります[cite: 5]。
+      ※非公式の学習・参照ツールです。<em>Common Chakobsa Expressions</em> 収録の20表現を部分一致・フレーズ単位で照合します。チャコブサ語のMP3音声は未同梱のため、音声再生はブラウザの読み上げ機能（Web Speech API）による近似発音となります。スマホではマナーモード解除や Safari / Chrome での閲覧をお試しください[cite: 5]。
     </p>
   </div>
 
@@ -272,6 +272,9 @@
     const matchCode = document.getElementById("matchCode");
     const srcLabel = document.getElementById("srcLabel");
     const dstLabel = document.getElementById("dstLabel");
+
+    let currentUtterance = null;
+    let speakTimer = null;
 
     function updateLabels() {
       const d = dirEl.value;
@@ -326,12 +329,56 @@
       }
     }
 
+    function pickVoice(lang) {
+      const voices = window.speechSynthesis && window.speechSynthesis.getVoices
+        ? window.speechSynthesis.getVoices()
+        : [];
+      const prefix = lang.split("-")[0].toLowerCase();
+      return voices.find(v => v.lang.toLowerCase() === lang.toLowerCase())
+          || voices.find(v => v.lang.toLowerCase().startsWith(prefix))
+          || null;
+    }
+
     function speak(text, lang) {
-      if (!("speechSynthesis" in window) || !text) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang;
-      window.speechSynthesis.speak(u);
+      const clean = (text || "").trim();
+      if (!clean || clean === "STANDBY" || clean === "NO MATCH") return;
+
+      if (!("speechSynthesis" in window)) {
+        dstPh.textContent = "この端末は音声読み上げに非対応です。";
+        return;
+      }
+
+      const synth = window.speechSynthesis;
+      if (synth.paused) synth.resume();
+      if (speakTimer) clearTimeout(speakTimer);
+
+      const run = () => {
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = lang;
+        const voice = pickVoice(lang);
+        if (voice) u.voice = voice;
+        u.rate = 0.95;
+
+        u.onerror = (e) => {
+          dstPh.textContent = `音声エラー: ${e.error || "再生できませんでした"}`;
+        };
+
+        currentUtterance = u;
+        synth.speak(u);
+      };
+
+      if (synth.speaking || synth.pending) {
+        synth.cancel();
+        speakTimer = setTimeout(run, 80);
+      } else {
+        run();
+      }
+    }
+
+    if ("speechSynthesis" in window && window.speechSynthesis.addEventListener) {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        window.speechSynthesis.getVoices();
+      });
     }
 
     document.getElementById("samples").addEventListener("click", e => {
