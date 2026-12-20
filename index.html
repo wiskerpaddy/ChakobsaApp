@@ -3,81 +3,200 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chakobsa Translator（翻訳アプリ風）</title>
+  <title>CHAKOBSA // TRANSLATOR</title>
   <style>
     :root {
-      --bg: #120f0d;
-      --panel: #1d1814;
-      --panel-2: #26201b;
-      --accent: #dfa256;
-      --text: #f5ede2;
-      --muted: #b3a493;
-      --border: #3d3228;
+      --bg: #0c0907;
+      --bg-grad: radial-gradient(ellipse at 50% -10%, rgba(196, 128, 56, 0.22), transparent 58%),
+                 linear-gradient(180deg, #140f0b 0%, #090705 100%);
+      --panel: rgba(24, 18, 13, 0.88);
+      --panel-2: rgba(38, 28, 20, 0.9);
+      --accent: #d4964c;
+      --accent-bright: #f2c98d;
+      --text: #efe5d6;
+      --muted: #9e8c77;
+      --border: rgba(212, 150, 76, 0.28);
+      --border-strong: rgba(242, 201, 141, 0.55);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px 16px 48px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
+      padding: 28px 16px 56px;
+      font-family: "Rajdhani", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
       background: var(--bg);
+      background-image: var(--bg-grad);
       color: var(--text);
+      min-height: 100vh;
+      position: relative;
     }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-    h1 { margin: 0; font-size: 1.5rem; color: var(--accent); }
-    .badge { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; }
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(255, 224, 180, 0.02) 0px,
+        rgba(255, 224, 180, 0.02) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      z-index: 0;
+    }
+    .wrap { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      color: var(--accent-bright);
+    }
+    .badge {
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      color: var(--accent-bright);
+      border: 1px solid var(--border-strong);
+      background: rgba(212, 150, 76, 0.08);
+      padding: 4px 10px;
+      text-transform: uppercase;
+    }
+
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
     select, button {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.92rem;
+      border-radius: 2px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
       cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
     }
-    button.primary { background: var(--accent); color: #16120e; border-color: var(--accent); font-weight: 700; }
+    select:hover, button:hover { border-color: var(--border-strong); }
+    button.primary {
+      background: linear-gradient(180deg, #e2a85e 0%, #b57630 100%);
+      color: #120d09;
+      border-color: var(--accent-bright);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
     .translator {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 14px;
     }
     @media (max-width: 720px) { .translator { grid-template-columns: 1fr; } }
+
     .pane {
+      position: relative;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      min-height: 240px;
+      min-height: 260px;
+      backdrop-filter: blur(6px);
     }
-    .pane-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.85rem; color: var(--muted); }
+    .pane::before, .pane::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--accent-bright);
+      pointer-events: none;
+    }
+    .pane::before { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; }
+    .pane::after { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 150, 76, 0.16);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
     textarea {
       width: 100%;
       flex: 1;
-      min-height: 130px;
+      min-height: 132px;
       resize: vertical;
       background: transparent;
       border: none;
       color: var(--text);
-      font-size: 1.05rem;
-      line-height: 1.6;
+      font-size: 1.08rem;
+      line-height: 1.65;
       outline: none;
+      font-family: inherit;
     }
-    .out-main { font-size: 1.35rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
-    .out-sub { font-size: 0.92rem; color: var(--muted); margin-bottom: 10px; }
+    .out-main {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--accent-bright);
+      margin-bottom: 6px;
+    }
+    .out-sub { font-size: 0.92rem; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.04em; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-    .chip { font-size: 0.82rem; padding: 6px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); }
-    .pane-foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
-    .note { margin-top: 16px; font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+    .chip {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 2px;
+      background: rgba(212, 150, 76, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .chip:hover { background: rgba(212, 150, 76, 0.18); color: var(--accent-bright); }
+    .pane-foot {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(212, 150, 76, 0.16);
+    }
+    .note {
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.7;
+      border-left: 2px solid var(--border);
+      padding-left: 12px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <h1>Chakobsa Translator</h1>
-      <span class="badge">非公式・フレーズ照合＋音声補助（20表現）</span>
+      <div>
+        <div class="eyebrow">Arrakis Lexicon // Unofficial Field Terminal</div>
+        <h1>CHAKOBSA TRANSLATOR</h1>
+      </div>
+      <span class="badge">CCE 20 Phrases // Audio Assist</span>
     </header>
 
     <div class="toolbar">
@@ -86,18 +205,18 @@
         <option value="ja2ch">日本語 → チャコブサ語</option>
         <option value="ch2ja">チャコブサ語 → 日本語／英語</option>
       </select>
-      <button id="btnSwap" type="button">入替</button>
-      <button id="btnTranslate" class="primary" type="button">変換・照合</button>
-      <button id="btnClear" type="button">クリア</button>
+      <button id="btnSwap" type="button">⇄ 入替</button>
+      <button id="btnTranslate" class="primary" type="button">照合・変換</button>
+      <button id="btnClear" type="button">消去</button>
     </div>
 
     <div class="translator">
       <section class="pane">
         <div class="pane-head">
           <span id="srcLabel">入力（英語）</span>
-          <button id="btnSpeakSrc" type="button">入力を読み上げ</button>
+          <button id="btnSpeakSrc" type="button">入力音声</button>
         </div>
-        <textarea id="srcText" placeholder="例: Hello, how are you? / Thank you / Let's go"></textarea>
+        <textarea id="srcText" placeholder="例: Hello / How are you? / Thank you / Let's go"></textarea>
         <div class="chips" id="samples"></div>
       </section>
 
@@ -106,18 +225,18 @@
           <span id="dstLabel">出力（チャコブサ語）</span>
           <span id="matchCode" class="badge">-</span>
         </div>
-        <div id="dstMain" class="out-main">ここに結果が表示されます</div>
+        <div id="dstMain" class="out-main">STANDBY</div>
         <div id="dstPhonetic" class="out-sub"></div>
         <div id="dstDetail" class="out-sub"></div>
         <div class="pane-foot">
-          <button id="btnSpeakRef" type="button">出力（本文）を音声再生</button>
-          <button id="btnCopy" type="button">コピー</button>
+          <button id="btnSpeakRef" type="button">出力（本文）音声</button>
+          <button id="btnCopy" type="button">複写</button>
         </div>
       </section>
     </div>
 
     <p class="note">
-      ※完全な機械翻訳ではなく、<em>Common Chakobsa Expressions</em> 収録の20表現を部分一致・フレーズ単位で照合するツールです。チャコブサ語のMP3音声は未同梱のため、音声再生はブラウザの読み上げ機能（Web Speech API）による近似発音となります。
+      ※非公式の学習・参照ツールです。<em>Common Chakobsa Expressions</em> 収録の20表現を部分一致・フレーズ単位で照合します。チャコブサ語のMP3音声は未同梱のため、音声再生はブラウザの読み上げ機能（Web Speech API）による近似発音となります[cite: 5]。
     </p>
   </div>
 
@@ -172,7 +291,7 @@
       updateLabels();
       const raw = srcEl.value.trim();
       if (!raw) {
-        dstMain.textContent = "ここに結果が表示されます";
+        dstMain.textContent = "STANDBY";
         dstPh.textContent = "";
         dstDetail.textContent = "";
         matchCode.textContent = "-";
@@ -187,15 +306,15 @@
       });
 
       if (!hits.length) {
-        dstMain.textContent = "辞書に一致する表現がありません";
-        dstPh.textContent = "下のサンプルチップから試すか、単語を短くしてみてください。";
+        dstMain.textContent = "NO MATCH";
+        dstPh.textContent = "下のサンプルチップから試すか、語句を短くしてください。";
         dstDetail.textContent = "";
-        matchCode.textContent = "0件";
+        matchCode.textContent = "0";
         return;
       }
 
       const top = hits[0];
-      matchCode.textContent = `${top.id}（${hits.length}件）`;
+      matchCode.textContent = `${top.id} (${hits.length})`;
       if (d === "ch2ja") {
         dstMain.textContent = `${top.ja} / ${top.en}`;
         dstPh.textContent = `発音ガイド: ${top.ph}`;
